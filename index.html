@@ -15,10 +15,11 @@
       color: #37352f; background: #f7f7f5;
     }
     body { padding-bottom: 88px; }
-    .app-wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 12px 12px; }
+    .app-wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 12px 10px; }
 
+    /* 上部ナビゲーション */
     .top-nav {
-      display: flex; align-items: center; gap: 5px;
+      display: flex; align-items: center; gap: 4px;
       position: sticky; top: 6px; z-index: 20; margin-bottom: 12px;
     }
     .tab-bar {
@@ -28,17 +29,19 @@
     }
     .tab-btn {
       flex: 1; min-width: 0; padding: 8px 1px; border: none; border-radius: 7px;
-      font-size: 10.5px; font-weight: 700; color: #666;
+      font-size: 10px; font-weight: 700; color: #666;
       background: transparent; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: #fff; color: #222; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-    .settings-btn {
-      width: 34px; height: 34px; flex-shrink: 0; border: 1px solid #dcdcd8;
-      border-radius: 9px; background: #fff; color: #555; font-size: 14px;
+    .icon-btn {
+      width: 32px; height: 32px; flex-shrink: 0; border: 1px solid #dcdcd8;
+      border-radius: 9px; background: #fff; color: #555; font-size: 13px;
       cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
       display: flex; align-items: center; justify-content: center; padding: 0;
     }
+    .icon-btn:active { background: #f0f0ec; }
 
+    /* カード枠 */
     .card {
       background: #fff; border-radius: 12px; padding: 14px;
       margin-bottom: 12px; border: 1px solid rgba(15,15,15,0.07);
@@ -52,12 +55,13 @@
     }
 
     input, select {
-      width: 100%; height: 44px; padding: 8px 12px; font-size: 15px;
+      width: 100%; height: 44px; padding: 8px 11px; font-size: 15px;
       border: 1px solid #dcdcd8; border-radius: 9px; background: #fff; color: #222; outline: none;
     }
     input:focus, select:focus { border-color: #2eaadc; box-shadow: 0 0 0 2px rgba(46,170,220,0.18); }
     .amount-input { font-size: 20px; font-weight: 700; height: 46px; }
 
+    /* 収支切替 */
     .seg-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .seg-btn {
       height: 42px; border: 1px solid #dcdcd8; border-radius: 9px;
@@ -66,14 +70,16 @@
     .seg-btn.active-exp { background: #ffeaea; border-color: #e03e3e; color: #d12c2c; }
     .seg-btn.active-inc { background: #e6f6ec; border-color: #2b9348; color: #1f7a38; }
 
-    .select-with-add { display: flex; gap: 8px; align-items: center; }
+    /* セレクト＋タグ追加 */
+    .select-with-add { display: flex; gap: 6px; align-items: center; }
     .select-with-add select { flex: 1; min-width: 0; }
     .add-tag-btn {
-      width: 44px; height: 44px; flex-shrink: 0; border: 1px solid #dcdcd8;
+      width: 42px; height: 44px; flex-shrink: 0; border: 1px solid #dcdcd8;
       border-radius: 9px; background: #f4f4f1; color: #37352f;
-      font-size: 20px; font-weight: 700; cursor: pointer; padding: 0;
+      font-size: 19px; font-weight: 700; cursor: pointer; padding: 0;
     }
 
+    /* 複数選択タグチップ */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
       display: inline-flex; align-items: center; gap: 5px;
@@ -82,6 +88,7 @@
     }
     .chip button { border: none; background: none; color: inherit; font-size: 14px; font-weight: 700; padding: 0 2px; cursor: pointer; }
 
+    /* ポイント併用ボックス */
     .point-box { background: #fff9eb; border: 1px solid #f2d58f; border-radius: 12px; padding: 13px 14px; }
     .switch-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin: 0; min-height: 28px; }
     .switch-label { font-size: 13.5px; font-weight: 700; color: #8a5a00; }
@@ -92,16 +99,26 @@
       border: 1px dashed #e5c16c;
     }
 
+    /* レシート読み取り専用スタイル */
     .upload-zone {
-      border: 2px dashed #c8c8c2; border-radius: 12px; padding: 16px;
+      border: 2px dashed #c8c8c2; border-radius: 12px; padding: 14px;
       text-align: center; background: #fafaf8; cursor: pointer; display: block;
     }
     .upload-zone:active { background: #f0f0ec; }
     .receipt-preview-img {
-      max-width: 100%; max-height: 200px; border-radius: 8px;
+      max-width: 100%; max-height: 190px; border-radius: 8px;
       margin: 10px auto 0; display: block; object-fit: contain;
       border: 1px solid #e0e0dc;
     }
+    .size-info-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; font-size: 11.5px; color: #666;
+    }
+    .hq-label {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      font-size: 11.5px; font-weight: 600; color: #555; margin: 0;
+    }
+    .hq-label input { width: 15px; height: 15px; }
     .ai-scan-btn {
       width: 100%; height: 44px; margin-top: 10px; border: none; border-radius: 9px;
       background: #4f46e5; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
@@ -132,6 +149,7 @@
       margin-bottom: 12px;
     }
 
+    /* 月末ポイント加算器 */
     .pt-add-row { display: flex; gap: 8px; }
     .pt-add-row input { flex: 1; font-size: 18px; font-weight: 700; }
     .pt-plus-btn {
@@ -153,6 +171,7 @@
       border-radius: 9px; border: 1px solid #e0e0dc; height: 44px; display: flex; align-items: center;
     }
 
+    /* 固定フッター送信ボタン */
     .footer-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
@@ -175,6 +194,7 @@
     }
     #status { font-size: 11.5px; color: #e03e3e; font-weight: 600; text-align: center; min-height: 15px; }
 
+    /* 新規タグ作成モーダル */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       z-index: 50; display: flex; align-items: flex-end; justify-content: center;
@@ -205,11 +225,12 @@
     .ref-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #eaeae6; color: #555; }
     .hidden { display: none !important; }
 
+    /* タブレット・PC向けレスポンシブ拡張 */
     @media (min-width: 768px) {
       .app-wrap { max-width: 960px; padding: 22px 24px; }
-      .top-nav { max-width: 720px; margin: 0 auto 18px; }
+      .top-nav { max-width: 740px; margin: 0 auto 18px; }
       .tab-btn { font-size: 13px; padding: 10px 6px; }
-      .settings-btn { width: 42px; height: 42px; }
+      .icon-btn { width: 40px; height: 40px; }
 
       .quick-grid {
         display: grid;
@@ -255,12 +276,13 @@
         <div class="tab-bar">
           <button type="button" id="tabQuick" class="tab-btn active" onclick="switchMode('quick')">⚡入力</button>
           <button type="button" id="tabReceipt" class="tab-btn" onclick="switchMode('receipt')">📷レシート</button>
-          <button type="button" id="tabPoint" class="tab-btn" onclick="switchMode('point')">🎯ポイント</button>
+          <button type="button" id="tabPoint" class="tab-btn" onclick="switchMode('point')">🎯Pt</button>
           <button type="button" id="tabTransfer" class="tab-btn" onclick="switchMode('transfer')">💸振替</button>
           <button type="button" id="tabCard" class="tab-btn" onclick="switchMode('card')">🗓️引落</button>
           <button type="button" id="tabPayout" class="tab-btn" onclick="switchMode('payout')">💰振込</button>
         </div>
-        <button type="button" class="settings-btn" title="接続設定" onclick="openAuthSettings()">⚙️</button>
+        <button type="button" id="reloadBtn" class="icon-btn" title="最新タグ・口座を再読込" onclick="reloadMasterData()">🔄</button>
+        <button type="button" class="icon-btn" title="接続設定" onclick="openAuthSettings()">⚙️</button>
       </div>
 
       <!-- 1. クイック入力 -->
@@ -330,7 +352,7 @@
                 <label>大項目</label>
                 <div class="select-with-add">
                   <select id="qMainCat"><option>読込中...</option></select>
-                  <button type="button" class="add-tag-btn" onclick="openTagModal('大項目')">＋</button>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('大項目', null)">＋</button>
                 </div>
               </div>
 
@@ -338,7 +360,7 @@
                 <label>小項目</label>
                 <div class="select-with-add">
                   <select id="qSubCat"><option>読込中...</option></select>
-                  <button type="button" class="add-tag-btn" onclick="openTagModal('小項目')">＋</button>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('小項目', null)">＋</button>
                 </div>
               </div>
 
@@ -346,7 +368,7 @@
                 <label>界隈ジャンル</label>
                 <div class="select-with-add">
                   <select id="qGenreSelect" onchange="addMultiChip('genres', this)"><option>読込中...</option></select>
-                  <button type="button" class="add-tag-btn" onclick="openTagModal('界隈ジャンル')">＋</button>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('界隈ジャンル', null)">＋</button>
                 </div>
                 <div id="qGenreChips" class="chip-list"></div>
               </div>
@@ -355,7 +377,7 @@
                 <label>用途・メモ</label>
                 <div class="select-with-add">
                   <select id="qMemoSelect" onchange="addMultiChip('memos', this)"><option>読込中...</option></select>
-                  <button type="button" class="add-tag-btn" onclick="openTagModal('用途・メモ')">＋</button>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('用途・メモ', null)">＋</button>
                 </div>
                 <div id="qMemoChips" class="chip-list"></div>
               </div>
@@ -376,6 +398,14 @@
                 <img id="rcpPreviewImg" class="receipt-preview-img hidden" alt="">
               </label>
               <input type="file" id="rcpFileInput" accept="image/*" class="hidden" onchange="onReceiptFileSelected(this)">
+
+              <div class="size-info-bar">
+                <span id="rcpSizeText">通信量節約モード（自動圧縮）</span>
+                <label class="hq-label">
+                  <input type="checkbox" id="rcpHighQuality" onchange="recompressCurrentReceipt()"> 長尺レシート高画質
+                </label>
+              </div>
+
               <button type="button" id="aiScanBtn" class="ai-scan-btn hidden" onclick="runReceiptAnalysis()">✨ AIで小項目ごとに読み取る</button>
             </div>
 
@@ -392,7 +422,7 @@
               </div>
               <div class="form-group">
                 <label>お店・詳細（共通）</label>
-                <input type="text" id="rcpStore" placeholder="任意">
+                <input type="text" id="rcpStore" placeholder="AI自動入力・編集可">
               </div>
             </div>
 
@@ -419,7 +449,7 @@
             <div class="rcp-summary-box">
               <div>
                 <div style="font-size:11.5px; font-weight:700; color:#4338ca;">登録行数：<span id="rcpCountDisplay">1</span>行</div>
-                <div style="font-size:11px; color:#6366f1;" id="rcpSubNote">小項目ごとにまとめて一括登録</div>
+                <div style="font-size:11px; color:#6366f1;">小項目×税率ごとにまとめて一括登録</div>
               </div>
               <div style="font-size:19px; font-weight:800; color:#312e81;" id="rcpTotalDisplay">0 円</div>
             </div>
@@ -621,6 +651,11 @@
     let selectedPayoutBankId = null;
     let isBooted = false;
 
+    // タグ作成モーダルがどの明細行から開かれたか（null = クイック入力、数値 = レシート明細インデックス）
+    let modalTargetRcpIdx = null;
+
+    // レシート用ステート
+    let rawReceiptDataUrl = '';
     let receiptImageBase64 = '';
     let receiptImageMime = 'image/jpeg';
     let receiptRows = [];
@@ -732,6 +767,37 @@
         isBooted = true;
       } catch (err) {
         showLockScreen('接続できませんでした。URLと合言葉を確認してください。', false);
+      }
+    }
+
+    async function reloadMasterData() {
+      const reloadBtn = document.getElementById('reloadBtn');
+      const statusEl = document.getElementById('status');
+      reloadBtn.disabled = true;
+      reloadBtn.textContent = '⏳';
+      statusEl.textContent = '';
+
+      const prevQMain = document.getElementById('qMainCat').value;
+      const prevQSub = document.getElementById('qSubCat').value;
+      const prevQAcc = document.getElementById('qAccount').value;
+      const prevRcpAcc = document.getElementById('rcpAccount').value;
+
+      try {
+        const data = await callGas('getInitialData');
+        populateData(data);
+        if (prevQAcc) document.getElementById('qAccount').value = prevQAcc;
+        if (prevRcpAcc) document.getElementById('rcpAccount').value = prevRcpAcc;
+        if (prevQMain) document.getElementById('qMainCat').value = prevQMain;
+        if (prevQSub) document.getElementById('qSubCat').value = prevQSub;
+        renderReceiptRows();
+
+        reloadBtn.textContent = '✅';
+        setTimeout(() => { reloadBtn.textContent = '🔄'; }, 1200);
+      } catch (err) {
+        statusEl.textContent = '再読込エラー: ' + (err.message || String(err));
+        reloadBtn.textContent = '🔄';
+      } finally {
+        reloadBtn.disabled = false;
       }
     }
 
@@ -876,7 +942,7 @@
     }
 
     // ======================================================
-    // レシート読み取り・複数行編集ロジック
+    // レシート読み取り・圧縮・複数行編集ロジック
     // ======================================================
     function createBlankReceiptRow() {
       return {
@@ -896,38 +962,55 @@
 
       const reader = new FileReader();
       reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const maxDim = 1280;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          receiptImageMime = 'image/jpeg';
-          receiptImageBase64 = dataUrl.split(',')[1];
-
-          const prevEl = document.getElementById('rcpPreviewImg');
-          prevEl.src = dataUrl;
-          prevEl.classList.remove('hidden');
-          document.getElementById('aiScanBtn').classList.remove('hidden');
-        };
-        img.src = e.target.result;
+        rawReceiptDataUrl = e.target.result;
+        compressAndPreviewReceipt(rawReceiptDataUrl);
       };
       reader.readAsDataURL(file);
+    }
+
+    function recompressCurrentReceipt() {
+      if (rawReceiptDataUrl) {
+        compressAndPreviewReceipt(rawReceiptDataUrl);
+      }
+    }
+
+    function compressAndPreviewReceipt(dataUrlSource) {
+      const isHq = document.getElementById('rcpHighQuality').checked;
+      const maxDim = isHq ? 1600 : 1024;
+      const quality = isHq ? 0.78 : 0.72;
+
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const compressedUrl = canvas.toDataURL('image/jpeg', quality);
+        receiptImageMime = 'image/jpeg';
+        receiptImageBase64 = compressedUrl.split(',')[1];
+
+        const approxKb = Math.max(1, Math.round((receiptImageBase64.length * 3 / 4) / 1024));
+        document.getElementById('rcpSizeText').textContent = `送信サイズ：約 ${approxKb} KB`;
+
+        const prevEl = document.getElementById('rcpPreviewImg');
+        prevEl.src = compressedUrl;
+        prevEl.classList.remove('hidden');
+        document.getElementById('aiScanBtn').classList.remove('hidden');
+      };
+      img.src = dataUrlSource;
     }
 
     async function runReceiptAnalysis() {
@@ -935,13 +1018,27 @@
       const scanBtn = document.getElementById('aiScanBtn');
       const statusEl = document.getElementById('status');
       scanBtn.disabled = true;
-      scanBtn.textContent = '✨ AIが小項目ごとに解析中...';
+      scanBtn.textContent = '✨ AIが高速解析中...';
       statusEl.textContent = '';
+
+      const validNames = prop => (ledgerOptions[prop] || []).filter(o => !o.isSep).map(o => o.name);
+      const validMainCats = validNames('大項目');
+      const validSubCats = validNames('小項目');
+      const validGenres = validNames('界隈ジャンル');
+      const validMemos = validNames('用途・メモ');
 
       try {
         const res = await callGas('analyzeReceipt', {
           imageBase64: receiptImageBase64,
-          mimeType: receiptImageMime
+          mimeType: receiptImageMime,
+          context: {
+            mainCats: validMainCats,
+            subCats: validSubCats,
+            genres: validGenres,
+            memos: validMemos,
+            taxRates: taxOptionsList,
+            accountsInfo: allAccounts.map(a => `${a.id}:${a.name}(${a.accountType})`).join(', ')
+          }
         });
 
         if (res.date) document.getElementById('rcpDate').value = res.date;
@@ -964,10 +1061,10 @@
           title: it.title || '',
           amount: it.amount || '',
           taxRate: taxOptionsList.includes(it.taxRate) ? it.taxRate : '税込み',
-          mainCat: it.mainCat || '',
-          subCat: it.subCat || '',
-          genres: Array.isArray(it.genres) ? it.genres : [],
-          memos: Array.isArray(it.memos) ? it.memos : []
+          mainCat: validMainCats.includes(it.mainCat) ? it.mainCat : '',
+          subCat: validSubCats.includes(it.subCat) ? it.subCat : '',
+          genres: Array.isArray(it.genres) ? it.genres.filter(g => validGenres.includes(g)) : [],
+          memos: Array.isArray(it.memos) ? it.memos.filter(m => validMemos.includes(m)) : []
         }));
 
         receiptRows = parsedItems.length ? parsedItems : [createBlankReceiptRow()];
@@ -1022,31 +1119,43 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>大項目</label>
-                <select onchange="updateRcpField(${idx}, 'mainCat', this.value)">
-                  ${buildTagSelectOptions('大項目', '選択...', row.mainCat)}
-                </select>
+                <div class="select-with-add">
+                  <select onchange="updateRcpField(${idx}, 'mainCat', this.value)">
+                    ${buildTagSelectOptions('大項目', '選択...', row.mainCat)}
+                  </select>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('大項目', ${idx})">＋</button>
+                </div>
               </div>
               <div class="form-group">
                 <label>小項目</label>
-                <select onchange="updateRcpField(${idx}, 'subCat', this.value)">
-                  ${buildTagSelectOptions('小項目', '選択...', row.subCat)}
-                </select>
+                <div class="select-with-add">
+                  <select onchange="updateRcpField(${idx}, 'subCat', this.value)">
+                    ${buildTagSelectOptions('小項目', '選択...', row.subCat)}
+                  </select>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('小項目', ${idx})">＋</button>
+                </div>
               </div>
             </div>
 
             <div class="grid-2">
               <div class="form-group">
                 <label>界隈ジャンル</label>
-                <select onchange="addRcpChip(${idx}, 'genres', this)">
-                  ${buildTagSelectOptions('界隈ジャンル', '追加...', '')}
-                </select>
+                <div class="select-with-add">
+                  <select onchange="addRcpChip(${idx}, 'genres', this)">
+                    ${buildTagSelectOptions('界隈ジャンル', '追加...', '')}
+                  </select>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('界隈ジャンル', ${idx})">＋</button>
+                </div>
                 <div class="chip-list">${genreChips}</div>
               </div>
               <div class="form-group">
                 <label>用途・メモ</label>
-                <select onchange="addRcpChip(${idx}, 'memos', this)">
-                  ${buildTagSelectOptions('用途・メモ', '追加...', '')}
-                </select>
+                <div class="select-with-add">
+                  <select onchange="addRcpChip(${idx}, 'memos', this)">
+                    ${buildTagSelectOptions('用途・メモ', '追加...', '')}
+                  </select>
+                  <button type="button" class="add-tag-btn" onclick="openTagModal('用途・メモ', ${idx})">＋</button>
+                </div>
                 <div class="chip-list">${memoChips}</div>
               </div>
             </div>
@@ -1188,7 +1297,8 @@
       ).join('');
     }
 
-    function openTagModal(defaultTarget) {
+    function openTagModal(defaultTarget, rcpRowIdx = null) {
+      modalTargetRcpIdx = rcpRowIdx;
       document.getElementById('modalStatus').textContent = '';
       document.getElementById('newTagName').value = '';
       document.getElementById('newTagVisibility').value = '';
@@ -1259,18 +1369,36 @@
         const prevMain = document.getElementById('qMainCat').value;
         const prevSub = document.getElementById('qSubCat').value;
         refreshTagDropdowns();
-        renderReceiptRows();
-        document.getElementById('qMainCat').value = res.targets.includes('大項目') ? res.createdName : prevMain;
-        document.getElementById('qSubCat').value = res.targets.includes('小項目') ? res.createdName : prevSub;
 
-        if (res.targets.includes('界隈ジャンル') && !selectedMulti.genres.includes(res.createdName)) {
-          selectedMulti.genres.push(res.createdName);
-          renderMultiChips('genres');
+        if (modalTargetRcpIdx !== null && receiptRows[modalTargetRcpIdx]) {
+          // レシート画面の明細行から作成した場合：その行に自動セット
+          const targetRow = receiptRows[modalTargetRcpIdx];
+          if (res.targets.includes('大項目')) targetRow.mainCat = res.createdName;
+          if (res.targets.includes('小項目')) targetRow.subCat = res.createdName;
+          if (res.targets.includes('界隈ジャンル') && !targetRow.genres.includes(res.createdName)) {
+            targetRow.genres.push(res.createdName);
+          }
+          if (res.targets.includes('用途・メモ') && !targetRow.memos.includes(res.createdName)) {
+            targetRow.memos.push(res.createdName);
+          }
+          document.getElementById('qMainCat').value = prevMain;
+          document.getElementById('qSubCat').value = prevSub;
+        } else {
+          // クイック入力画面から作成した場合
+          document.getElementById('qMainCat').value = res.targets.includes('大項目') ? res.createdName : prevMain;
+          document.getElementById('qSubCat').value = res.targets.includes('小項目') ? res.createdName : prevSub;
+
+          if (res.targets.includes('界隈ジャンル') && !selectedMulti.genres.includes(res.createdName)) {
+            selectedMulti.genres.push(res.createdName);
+            renderMultiChips('genres');
+          }
+          if (res.targets.includes('用途・メモ') && !selectedMulti.memos.includes(res.createdName)) {
+            selectedMulti.memos.push(res.createdName);
+            renderMultiChips('memos');
+          }
         }
-        if (res.targets.includes('用途・メモ') && !selectedMulti.memos.includes(res.createdName)) {
-          selectedMulti.memos.push(res.createdName);
-          renderMultiChips('memos');
-        }
+
+        renderReceiptRows();
         closeTagModal();
       } catch (err) {
         statusEl.textContent = 'エラー: ' + (err.message || String(err));
@@ -1391,10 +1519,12 @@
       renderMultiChips('genres');
       renderMultiChips('memos');
 
+      rawReceiptDataUrl = '';
       receiptImageBase64 = '';
       document.getElementById('rcpFileInput').value = '';
       document.getElementById('rcpPreviewImg').classList.add('hidden');
       document.getElementById('aiScanBtn').classList.add('hidden');
+      document.getElementById('rcpSizeText').textContent = '通信量節約モード（自動圧縮）';
       document.getElementById('rcpStore').value = '';
       document.getElementById('rcpUsePointSplit').checked = false;
       document.getElementById('rcpSplitPointAmount').value = '';
