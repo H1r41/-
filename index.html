@@ -1502,46 +1502,54 @@
       btn.textContent = busy ? '送信中...' : getSubmitLabel(currentMode);
     }
 
-    function showSuccess(msg) {
+   function resetFormByMode(mode) {
+      if (mode === 'quick') {
+        document.getElementById('qAmount').value = '';
+        document.getElementById('qTitle').value = '';
+        document.getElementById('qStore').value = '';
+        document.getElementById('qUsePointSplit').checked = false;
+        document.getElementById('qSplitPointAmount').value = '';
+        togglePointSplit();
+        selectedMulti = { genres: [], memos: [] };
+        renderMultiChips('genres');
+        renderMultiChips('memos');
+      } else if (mode === 'receipt') {
+        rawReceiptDataUrl = '';
+        receiptImageBase64 = '';
+        document.getElementById('rcpFileInput').value = '';
+        document.getElementById('rcpPreviewImg').classList.add('hidden');
+        document.getElementById('aiScanBtn').classList.add('hidden');
+        document.getElementById('rcpSizeText').textContent = '通信量節約モード（自動圧縮）';
+        document.getElementById('rcpStore').value = '';
+        document.getElementById('rcpUsePointSplit').checked = false;
+        document.getElementById('rcpSplitPointAmount').value = '';
+        toggleRcpPointSplit();
+        receiptRows = [createBlankReceiptRow()];
+        renderReceiptRows();
+      } else if (mode === 'point') {
+        pointChunks = [];
+        document.getElementById('ptItemInput').value = '';
+        renderPointChunks();
+        renderPointTotal();
+      } else if (mode === 'transfer') {
+        document.getElementById('amountInput').value = '';
+        document.getElementById('feeInput').value = '';
+      } else if (mode === 'card') {
+        document.getElementById('cardAmountInput').value = '';
+        document.getElementById('cardPointAmount').value = '';
+      } else if (mode === 'payout') {
+        document.getElementById('payoutAmountInput').value = '';
+      }
+    }
+
+    function showSuccess(msg, mode = currentMode) {
       const btn = document.getElementById('execBtn');
       btn.disabled = false;
       btn.classList.add('success');
       btn.textContent = msg || '✅ 完了しました！';
       document.getElementById('status').textContent = '';
 
-      document.getElementById('qAmount').value = '';
-      document.getElementById('qTitle').value = '';
-      document.getElementById('qStore').value = '';
-      document.getElementById('qUsePointSplit').checked = false;
-      document.getElementById('qSplitPointAmount').value = '';
-      togglePointSplit();
-      selectedMulti = { genres: [], memos: [] };
-      renderMultiChips('genres');
-      renderMultiChips('memos');
-
-      rawReceiptDataUrl = '';
-      receiptImageBase64 = '';
-      document.getElementById('rcpFileInput').value = '';
-      document.getElementById('rcpPreviewImg').classList.add('hidden');
-      document.getElementById('aiScanBtn').classList.add('hidden');
-      document.getElementById('rcpSizeText').textContent = '通信量節約モード（自動圧縮）';
-      document.getElementById('rcpStore').value = '';
-      document.getElementById('rcpUsePointSplit').checked = false;
-      document.getElementById('rcpSplitPointAmount').value = '';
-      toggleRcpPointSplit();
-      receiptRows = [createBlankReceiptRow()];
-      renderReceiptRows();
-
-      pointChunks = [];
-      document.getElementById('ptItemInput').value = '';
-      renderPointChunks();
-      renderPointTotal();
-
-      document.getElementById('amountInput').value = '';
-      document.getElementById('feeInput').value = '';
-      document.getElementById('cardAmountInput').value = '';
-      document.getElementById('cardPointAmount').value = '';
-      document.getElementById('payoutAmountInput').value = '';
+      resetFormByMode(mode);
 
       setTimeout(() => {
         btn.classList.remove('success');
@@ -1555,9 +1563,12 @@
     }
 
     async function handleSubmit() {
-      document.getElementById('status').textContent = '';
+      const statusEl = document.getElementById('status');
+      const submittedMode = currentMode;
+      statusEl.textContent = '';
+
       try {
-        if (currentMode === 'quick') {
+        if (submittedMode === 'quick') {
           const usePointSplit = document.getElementById('qUsePointSplit').checked;
           const data = {
             inout: currentInout,
@@ -1575,44 +1586,68 @@
             pointAccountId: document.getElementById('qSplitPointAccount').value,
             pointAmount: document.getElementById('qSplitPointAmount').value
           };
-          if (!data.amount || Number(data.amount) <= 0) { document.getElementById('status').textContent = '金額を入力してください'; return; }
+          const amountNum = Number(data.amount);
+          if (!data.date) { statusEl.textContent = '日付を入力してください'; return; }
+          if (!Number.isFinite(amountNum) || amountNum <= 0) { statusEl.textContent = '金額は1円以上で入力してください'; return; }
+          if (data.inout === '支出' && data.usePointSplit) {
+            const ptNum = Number(data.pointAmount);
+            if (!data.pointAccountId) { statusEl.textContent = 'ポイント口座を選択してください'; return; }
+            if (!Number.isFinite(ptNum) || ptNum <= 0) { statusEl.textContent = '使用ポイントは1以上で入力してください'; return; }
+            if (ptNum >= amountNum) { statusEl.textContent = '使用ポイントは合計金額より少なくしてください'; return; }
+          }
           setBusy(true);
           const r = await callGas('saveQuickTransaction', data);
-          showSuccess(r.count === 2 ? '✅ 2行に分割して記録しました！' : '✅ 記録しました！');
+          showSuccess(r.count === 2 ? '✅ 2行に分割して記録しました！' : '✅ 記録しました！', submittedMode);
 
-        } else if (currentMode === 'receipt') {
-          const validItems = receiptRows.filter(r => Number(r.amount) > 0);
-          if (validItems.length === 0) {
-            document.getElementById('status').textContent = '金額が入っている明細行が1つもありません';
+        } else if (submittedMode === 'receipt') {
+          const rcpDate = document.getElementById('rcpDate').value;
+          if (!rcpDate) { statusEl.textContent = '日付を入力してください'; return; }
+          if (receiptRows.some(r => r.amount !== '' && Number(r.amount) < 0)) {
+            statusEl.textContent = '金額がマイナスの明細行があります';
             return;
           }
+          const validItems = receiptRows.filter(r => Number(r.amount) > 0);
+          if (validItems.length === 0) {
+            statusEl.textContent = '金額が入っている明細行が1つもありません';
+            return;
+          }
+          const usePointSplit = document.getElementById('rcpUsePointSplit').checked;
           const data = {
-            date: document.getElementById('rcpDate').value,
+            date: rcpDate,
             accountId: document.getElementById('rcpAccount').value,
             store: document.getElementById('rcpStore').value,
-            usePointSplit: document.getElementById('rcpUsePointSplit').checked,
+            usePointSplit: usePointSplit,
             pointAccountId: document.getElementById('rcpSplitPointAccount').value,
             pointAmount: document.getElementById('rcpSplitPointAmount').value,
             items: validItems
           };
+          if (usePointSplit) {
+            const totalSum = validItems.reduce((sum, r) => sum + Number(r.amount), 0);
+            const ptNum = Number(data.pointAmount);
+            if (!data.pointAccountId) { statusEl.textContent = 'ポイント口座を選択してください'; return; }
+            if (!Number.isFinite(ptNum) || ptNum <= 0) { statusEl.textContent = '使用ポイントは1以上で入力してください'; return; }
+            if (ptNum >= totalSum) { statusEl.textContent = '使用ポイントは明細合計より少なくしてください'; return; }
+          }
           setBusy(true);
           const r = await callGas('saveBatchTransactions', data);
-          showSuccess(`✅ ${r.count}行をまとめて記録しました！`);
+          showSuccess(`✅ ${r.count}行をまとめて記録しました！`, submittedMode);
 
-        } else if (currentMode === 'point') {
+        } else if (submittedMode === 'point') {
           const total = calcPointTotal();
-          if (total <= 0) { document.getElementById('status').textContent = 'ポイント数を入力してください'; return; }
           const data = {
             pointAccountId: document.getElementById('ptAccountSelect').value,
             date: document.getElementById('ptDate').value,
             title: document.getElementById('ptTitle').value,
             amount: total
           };
+          if (!data.pointAccountId) { statusEl.textContent = 'ポイント口座を選択してください'; return; }
+          if (!data.date) { statusEl.textContent = '記帳日を入力してください'; return; }
+          if (!Number.isFinite(total) || total <= 0) { statusEl.textContent = 'ポイント数は1以上で入力してください'; return; }
           setBusy(true);
           await callGas('saveMonthlyPoints', data);
-          showSuccess('✅ 月末ポイントを記録しました！');
+          showSuccess('✅ 月末ポイントを記録しました！', submittedMode);
 
-        } else if (currentMode === 'transfer') {
+        } else if (submittedMode === 'transfer') {
           const data = {
             purpose: document.getElementById('purpose').value,
             date: document.getElementById('dateInput').value,
@@ -1621,12 +1656,18 @@
             amount: document.getElementById('amountInput').value,
             fee: document.getElementById('feeInput').value
           };
-          if (!data.amount) { document.getElementById('status').textContent = '金額を入力してください'; return; }
+          const amountNum = Number(data.amount);
+          const feeNum = Number(data.fee);
+          if (!data.date) { statusEl.textContent = '日付を入力してください'; return; }
+          if (!data.fromAccount || !data.toAccount) { statusEl.textContent = '出金元と入金先を選択してください'; return; }
+          if (data.fromAccount === data.toAccount) { statusEl.textContent = '出金元と入金先に同じ口座は選べません'; return; }
+          if (!Number.isFinite(amountNum) || amountNum <= 0) { statusEl.textContent = '金額は1円以上で入力してください'; return; }
+          if (data.fee !== '' && (!Number.isFinite(feeNum) || feeNum < 0)) { statusEl.textContent = '手数料は0円以上で入力してください'; return; }
           setBusy(true);
           await callGas('processTransfer', data);
-          showSuccess('✅ 振替を記録しました！');
+          showSuccess('✅ 振替を記録しました！', submittedMode);
 
-        } else if (currentMode === 'card') {
+        } else if (submittedMode === 'card') {
           const sel = document.getElementById('cardSelect');
           const card = allAccounts.find(a => a.id === sel.value);
           const bankId = selectedCardBankId || document.getElementById('cardBankSelect').value;
@@ -1639,12 +1680,17 @@
             pointAmount: document.getElementById('cardPointAmount').value,
             pointAccountId: card ? card.pointAccount : null
           };
-          if (!data.cardId || !data.bankId || !data.amount) { document.getElementById('status').textContent = 'カード・口座・金額を入力してください'; return; }
+          const amountNum = Number(data.amount);
+          const ptNum = Number(data.pointAmount);
+          if (!data.cardId || !data.bankId) { statusEl.textContent = 'カードと引落元口座を選択してください'; return; }
+          if (!data.payDate) { statusEl.textContent = '引き落とし日を入力してください'; return; }
+          if (!Number.isFinite(amountNum) || amountNum <= 0) { statusEl.textContent = '確定請求金額は1円以上で入力してください'; return; }
+          if (data.pointAmount !== '' && (!Number.isFinite(ptNum) || ptNum < 0)) { statusEl.textContent = '獲得ポイントは0以上で入力してください'; return; }
           setBusy(true);
           await callGas('scheduleCardPayment', data);
-          showSuccess('✅ 引落予約完了！');
+          showSuccess('✅ 引落予約完了！', submittedMode);
 
-        } else if (currentMode === 'payout') {
+        } else if (submittedMode === 'payout') {
           const sel = document.getElementById('payoutSourceSelect');
           const bankId = selectedPayoutBankId || document.getElementById('payoutBankSelect').value;
           const data = {
@@ -1654,10 +1700,13 @@
             payDate: document.getElementById('payoutPayDate').value,
             amount: document.getElementById('payoutAmountInput').value
           };
-          if (!data.sourceId || !data.bankId || !data.amount) { document.getElementById('status').textContent = '振込元・口座・金額を入力してください'; return; }
+          const amountNum = Number(data.amount);
+          if (!data.sourceId || !data.bankId) { statusEl.textContent = '振込元と振込先口座を選択してください'; return; }
+          if (!data.payDate) { statusEl.textContent = '振込日を入力してください'; return; }
+          if (!Number.isFinite(amountNum) || amountNum <= 0) { statusEl.textContent = '確定振込金額は1円以上で入力してください'; return; }
           setBusy(true);
           await callGas('schedulePayout', data);
-          showSuccess('✅ 振込予約完了！');
+          showSuccess('✅ 振込予約完了！', submittedMode);
         }
       } catch (err) {
         showError(err);
