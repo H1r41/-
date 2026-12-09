@@ -61,6 +61,31 @@
     input:focus, select:focus { border-color: #2eaadc; box-shadow: 0 0 0 2px rgba(46,170,220,0.18); }
     .amount-input { font-size: 20px; font-weight: 700; height: 46px; }
 
+    /* AI雑メモ自動入力ボックス */
+    .ai-memo-card {
+      background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .ai-memo-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 12.5px; font-weight: 800; color: #4338ca;
+    }
+    .ai-memo-clear {
+      border: none; background: transparent; color: #6366f1;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 4px;
+    }
+    .ai-memo-input {
+      width: 100%; min-height: 54px; padding: 8px 10px; font-size: 14px;
+      border: 1px solid #c7d2fe; border-radius: 9px; background: #fff; color: #222;
+      font-family: inherit; resize: vertical; outline: none; line-height: 1.45;
+    }
+    .ai-memo-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 2px rgba(79,70,229,0.16); }
+    .ai-memo-btn {
+      width: 100%; height: 38px; margin-top: 8px; border: none; border-radius: 8px;
+      background: #4f46e5; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .ai-memo-btn:disabled { background: #c5c3e8; }
+
     /* 収支切替 */
     .seg-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .seg-btn {
@@ -287,6 +312,15 @@
 
       <!-- 1. クイック入力 -->
       <div id="quickForm">
+        <div class="ai-memo-card">
+          <div class="ai-memo-head">
+            <span>✨ 雑メモ・メールからAI自動入力</span>
+            <button type="button" class="ai-memo-clear" onclick="document.getElementById('qAiMemo').value=''">クリア</button>
+          </div>
+          <textarea id="qAiMemo" class="ai-memo-input" rows="2" placeholder="例：昨日 スタバ 700円 PayPay / 注文メールのコピペもOK"></textarea>
+          <button type="button" id="aiMemoBtn" class="ai-memo-btn" onclick="runMemoAnalysis()">✨ 下のフォームに自動入力する</button>
+        </div>
+
         <div class="quick-grid">
           <div>
             <div class="card">
@@ -942,6 +976,87 @@
     }
 
     // ======================================================
+    // AI雑メモ・メール自動入力ロジック
+    // ======================================================
+    async function runMemoAnalysis() {
+      const memoEl = document.getElementById('qAiMemo');
+      const text = (memoEl.value || '').trim();
+      const statusEl = document.getElementById('status');
+      if (!text) {
+        statusEl.textContent = 'メモやメールの文章を入力してください';
+        return;
+      }
+
+      const btn = document.getElementById('aiMemoBtn');
+      btn.disabled = true;
+      btn.textContent = '✨ AIが入力中...';
+      statusEl.textContent = '';
+
+      const validNames = prop => (ledgerOptions[prop] || []).filter(o => !o.isSep).map(o => o.name);
+      const validMainCats = validNames('大項目');
+      const validSubCats = validNames('小項目');
+      const validGenres = validNames('界隈ジャンル');
+      const validMemos = validNames('用途・メモ');
+
+      try {
+        const res = await callGas('analyzeMemo', {
+          text: text,
+          today: formatDate(new Date()),
+          context: {
+            mainCats: validMainCats,
+            subCats: validSubCats,
+            genres: validGenres,
+            memos: validMemos,
+            taxRates: taxOptionsList,
+            accountsInfo: allAccounts.map(a => `${a.id}:${a.name}(${a.accountType})`).join(', ')
+          }
+        });
+
+        setInout(res.inout === '収入' ? '収入' : '支出');
+
+        if (res.amount && Number(res.amount) > 0) {
+          document.getElementById('qAmount').value = Math.round(Number(res.amount));
+        }
+        if (res.date && /^\d{4}-\d{2}-\d{2}$/.test(res.date)) {
+          document.getElementById('qDate').value = res.date;
+        }
+        if (res.taxRate && taxOptionsList.includes(res.taxRate)) {
+          document.getElementById('qTaxRate').value = res.taxRate;
+        }
+        if (res.accountId && allAccounts.some(a => a.id === res.accountId)) {
+          document.getElementById('qAccount').value = res.accountId;
+        }
+        if (res.title != null) document.getElementById('qTitle').value = res.title;
+        if (res.store != null) document.getElementById('qStore').value = res.store;
+
+        document.getElementById('qMainCat').value = validMainCats.includes(res.mainCat) ? res.mainCat : '';
+        document.getElementById('qSubCat').value = validSubCats.includes(res.subCat) ? res.subCat : '';
+
+        selectedMulti.genres = Array.isArray(res.genres) ? res.genres.filter(g => validGenres.includes(g)) : [];
+        selectedMulti.memos = Array.isArray(res.memos) ? res.memos.filter(m => validMemos.includes(m)) : [];
+        renderMultiChips('genres');
+        renderMultiChips('memos');
+
+        if (res.inout !== '収入' && res.pointUsed && Number(res.pointUsed) > 0) {
+          document.getElementById('qUsePointSplit').checked = true;
+          document.getElementById('qSplitPointAmount').value = Math.round(Number(res.pointUsed));
+        } else {
+          document.getElementById('qUsePointSplit').checked = false;
+          document.getElementById('qSplitPointAmount').value = '';
+        }
+        togglePointSplit();
+
+        btn.textContent = '✅ 自動入力しました（内容を確認して記録）';
+        setTimeout(() => { btn.textContent = '✨ 下のフォームに自動入力する'; }, 2500);
+      } catch (err) {
+        statusEl.textContent = 'メモ解析エラー: ' + (err.message || String(err));
+        btn.textContent = '✨ 下のフォームに自動入力する';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ======================================================
     // レシート読み取り・圧縮・複数行編集ロジック
     // ======================================================
     function createBlankReceiptRow() {
@@ -1371,7 +1486,6 @@
         refreshTagDropdowns();
 
         if (modalTargetRcpIdx !== null && receiptRows[modalTargetRcpIdx]) {
-          // レシート画面の明細行から作成した場合：その行に自動セット
           const targetRow = receiptRows[modalTargetRcpIdx];
           if (res.targets.includes('大項目')) targetRow.mainCat = res.createdName;
           if (res.targets.includes('小項目')) targetRow.subCat = res.createdName;
@@ -1384,7 +1498,6 @@
           document.getElementById('qMainCat').value = prevMain;
           document.getElementById('qSubCat').value = prevSub;
         } else {
-          // クイック入力画面から作成した場合
           document.getElementById('qMainCat').value = res.targets.includes('大項目') ? res.createdName : prevMain;
           document.getElementById('qSubCat').value = res.targets.includes('小項目') ? res.createdName : prevSub;
 
@@ -1502,8 +1615,9 @@
       btn.textContent = busy ? '送信中...' : getSubmitLabel(currentMode);
     }
 
-   function resetFormByMode(mode) {
+    function resetFormByMode(mode) {
       if (mode === 'quick') {
+        document.getElementById('qAiMemo').value = '';
         document.getElementById('qAmount').value = '';
         document.getElementById('qTitle').value = '';
         document.getElementById('qStore').value = '';
