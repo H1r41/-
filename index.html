@@ -1338,10 +1338,10 @@
       updateRcpSummary();
     }
 
-    function updateRcpField(idx, field, val) {
+function updateRcpField(idx, field, val) {
       if (!receiptRows[idx]) return;
       receiptRows[idx][field] = val;
-      if (field === 'amount') updateRcpSummary();
+      if (field === 'amount' || field === 'taxRate') updateRcpSummary();
     }
 
     function addRcpChip(idx, type, selectEl) {
@@ -1377,13 +1377,34 @@
       updateRcpSummary();
     }
 
-    function updateRcpSummary() {
-      const total = receiptRows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+function updateRcpSummary() {
+      let rawTotal = 0;
+      let sub8 = 0;
+      let sub10 = 0;
+
+      receiptRows.forEach(r => {
+        const amt = Number(r.amount) || 0;
+        rawTotal += amt;
+        if (r.taxRate === '8%') sub8 += amt;
+        else if (r.taxRate === '10%') sub10 += amt;
+      });
+
+      const tax8 = Math.floor(sub8 * 8 / 100);
+      const tax10 = Math.floor(sub10 * 10 / 100);
+      const totalWithTax = rawTotal + tax8 + tax10;
+      const hasOuterTax = sub8 > 0 || sub10 > 0;
+
       const usePt = document.getElementById('rcpUsePointSplit').checked;
       const pt = usePt ? (Number(document.getElementById('rcpSplitPointAmount').value) || 0) : 0;
 
       document.getElementById('rcpCountDisplay').textContent = receiptRows.length;
-      document.getElementById('rcpTotalDisplay').textContent = `${total.toLocaleString()} 円`;
+      const totalEl = document.getElementById('rcpTotalDisplay');
+      totalEl.style.textAlign = 'right';
+      if (hasOuterTax) {
+        totalEl.innerHTML = `${totalWithTax.toLocaleString()} 円<span style="display:block;font-size:10.5px;font-weight:600;color:#6366f1;">税込目安（入力計 ${rawTotal.toLocaleString()}円）</span>`;
+      } else {
+        totalEl.textContent = `${totalWithTax.toLocaleString()} 円`;
+      }
 
       const btn = document.getElementById('execBtn');
       if (!btn.disabled && currentMode === 'receipt') {
@@ -1397,13 +1418,13 @@
       const accName = accSel.options[accSel.selectedIndex]?.text || 'メイン口座';
       const ptName = ptSel.options[ptSel.selectedIndex]?.text || 'ポイント口座';
 
-      if (total <= 0 || pt <= 0) {
+      if (rawTotal <= 0 || pt <= 0) {
         preview.textContent = '明細金額と使用ポイントを入力してください';
         return;
       }
-      const mainAmt = total - pt;
+      const mainAmt = rawTotal - pt;
       if (mainAmt <= 0) {
-        preview.innerHTML = `<span style="color:#d12c2c;font-weight:700;">※使用ポイントは合計 ${total.toLocaleString()}円 より少なくしてください</span>`;
+        preview.innerHTML = `<span style="color:#d12c2c;font-weight:700;">※使用ポイントは合計 ${rawTotal.toLocaleString()}円 より少なくしてください</span>`;
         return;
       }
       preview.innerHTML = `① <b>${escHtml(accName)}</b> 合計：${mainAmt.toLocaleString()}円<br>② <b>${escHtml(ptName)}</b> 分割行：${pt.toLocaleString()}円`;
